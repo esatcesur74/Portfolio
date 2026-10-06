@@ -1,3 +1,20 @@
+function ExternalArrow({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={`external-arrow ${className}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="square"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M5 19 19 5M5 5h14v14" />
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
     <main>
@@ -94,7 +111,7 @@ export default function Home() {
               <div>
                 <p>A warm, mobile-first website for a Middle Eastern restaurant, designed to move visitors from appetite to order with minimal friction.</p>
                 <p>Menu, catering requests and online ordering are brought together in a fast, focused experience.</p>
-                <a className="project-visit project-link" data-cursor-label="Visit site" href="https://www.livafood.nl" target="_blank" rel="noreferrer">Visit live site ↗</a>
+                <a className="project-visit project-link" data-cursor-label="Visit site" href="https://www.livafood.nl" target="_blank" rel="noreferrer">Visit live site <ExternalArrow /></a>
               </div>
             </div>
             <div className="featured-project-media liva-media">
@@ -137,7 +154,7 @@ export default function Home() {
                   <span className="independent-state">Live concept</span>
                 </div>
                 <div className="independent-copy">
-                  <div><span>Brand concept · Frontend</span><i>↗</i></div>
+                  <div><span>Brand concept · Frontend</span><ExternalArrow /></div>
                   <h3>Liva Concept</h3>
                   <p>A fictional Middle Eastern street-food identity built from scratch around oversized typography, bold color, responsive layouts and playful interaction.</p>
                   <small>HTML · CSS · JavaScript · Responsive design</small>
@@ -158,7 +175,7 @@ export default function Home() {
                   <span className="independent-state">Live experiment</span>
                 </div>
                 <div className="independent-copy">
-                  <div><span>Creative development · Motion</span><i>↗</i></div>
+                  <div><span>Creative development · Motion</span><ExternalArrow /></div>
                   <h3>Motion Gallery</h3>
                   <p>An interaction playground for floating imagery, depth, parallax and horizontal storytelling.</p>
                   <small>React · GSAP · Three.js · Lenis</small>
@@ -182,7 +199,7 @@ export default function Home() {
                   <div className="scout-formula"><span>Similarity</span><b>50%</b><span>Rules</span><b>40%</b><span>Reliability</span><b>10%</b></div>
                 </div>
                 <div className="independent-copy">
-                  <div><span>Data science · Product</span><i>↗</i></div>
+                  <div><span>Data science · Product</span><ExternalArrow /></div>
                   <h3>eScout</h3>
                   <p>A football recruitment database that ranks centre-backs by tactical-system fit with auditable league-relative scoring.</p>
                   <small>Python · pandas · SQLite · Streamlit</small>
@@ -265,8 +282,8 @@ export default function Home() {
           <section className="selected-projects">
             <p className="case-kicker">04 Selected projects</p>
             <div className="project-list">
-              <a className="project-link" data-cursor-label="View project" href="https://www.instagram.com/p/DadLuvPMqpa/" target="_blank" rel="noreferrer"><span>01</span><h3>Karpe World</h3><small>View project ↗</small></a>
-              <a className="project-link" data-cursor-label="View project" href="https://www.munch.no/en/whats-on/ung-after-hours-2411/" target="_blank" rel="noreferrer"><span>02</span><h3>MUNCH Ung</h3><small>View project ↗</small></a>
+              <a className="project-link" data-cursor-label="View project" href="https://www.instagram.com/p/DadLuvPMqpa/" target="_blank" rel="noreferrer"><span>01</span><h3>Karpe World</h3><small>View project <ExternalArrow /></small></a>
+              <a className="project-link" data-cursor-label="View project" href="https://www.munch.no/en/whats-on/ung-after-hours-2411/" target="_blank" rel="noreferrer"><span>02</span><h3>MUNCH Ung</h3><small>View project <ExternalArrow /></small></a>
               <div><span>03</span><h3>Pop-Up Kunsthall</h3><small>Sold out</small></div>
               <div><span>04</span><h3>Social media marketing</h3><small>80K+ profile visits · 100K+ views across all platforms</small></div>
             </div>
@@ -298,7 +315,7 @@ export default function Home() {
             </div>
             <a className="visit-link project-link" data-cursor-label="Visit Ekip" href="https://ekipeu.com/" target="_blank" rel="noreferrer" aria-label="Visit Ekip">
               <span>VISIT</span>
-              <span className="visit-arrow">↗</span>
+              <ExternalArrow className="visit-arrow" />
             </a>
           </section>
           </section>
