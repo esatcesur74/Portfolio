@@ -32,6 +32,8 @@ function ScanCode({ seed, onScanned }: { seed: number; onScanned: () => void }) 
   );
 }
 
+const firstImage = (p: Project) => p.gallery.find((g) => !g.video)?.src ?? p.image;
+
 function Stage({ m, title }: { m: Media; title: string }) {
   if (m.video)
     return (
@@ -153,7 +155,7 @@ export default function Work() {
             <span className="mono m">{p.meta.toUpperCase()}</span>
             <span className="mono y">{p.year.toUpperCase()}</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="work-thumb" src={p.image} alt="" loading="lazy" />
+            <img className="work-thumb" src={firstImage(p)} alt="" loading="lazy" />
           </button>
         ))}
       </div>

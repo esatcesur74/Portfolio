@@ -137,7 +137,7 @@ export const PROJECTS: Project[] = [
       ["Role", "COO & CFO"],
       ["Active", "3+ years"],
       ["Reach", "100K+ views"],
-      ["Video", "Akif Akgun · Bashir Mohammed"],
+      ["Collab", "Akif Akgun · Bashir Mohammed"],
     ],
     tags: ["Creative direction", "Production", "Marketing", "Finance"],
     url: "https://ekipeu.com/",

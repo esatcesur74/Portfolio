@@ -23,9 +23,14 @@ export function Ekip() {
         </div>
       </div>
       <figure className="ekip-video">
-        <video src="/images/vid4.mp4" autoPlay muted loop playsInline preload="metadata" />
-        <figcaption className="mono"><span>▶ OSLO CAMPAIGN</span></figcaption>
-        <div className="mono ekip-credit">VIDEO · AKIF AKGUN · BASHIR MOHAMMED</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/case/ekip-collab.jpg" alt="EKIP campaign portrait" loading="lazy" />
+        <div className="ekip-collab mono">
+          <span>COLLAB</span>
+          <b>AKIF AKGUN</b>
+          <i>×</i>
+          <b>BASHIR MOHAMMED</b>
+        </div>
       </figure>
       <div className="ekip-list">
         <div className="mono ekip-lab">SELECTED PROJECTS</div>
