@@ -13,7 +13,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 body {
   margin: 0;
   color: var(--ink);
@@ -110,6 +113,9 @@ html.has-laser, html.has-laser * { cursor: none !important; }
 .hero-name.is-idle .hero-laser { display: none; }
 .hero-name.is-idle .hero-letters { clip-path: inset(0 100% 0 0); }
 .hero-name.is-idle .hero-bars { clip-path: none; }
+.hero-name.is-done { --x: 100% !important; }
+.hero-name.is-done .hero-laser, .hero-name.is-done .hero-bars { display: none; }
+.hero-name.is-done .hero-letters { clip-path: none; }
 .hero-digits { margin-top: 34px; font-size: clamp(13px, 1.2vw, 18px); letter-spacing: .55em; padding-left: .55em; }
 @media (hover: none) {
   .hero-name .hero-letters, .hero-name.is-idle .hero-letters { clip-path: none; }

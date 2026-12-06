@@ -38,6 +38,7 @@ export default function Hero() {
   const barsRef = useRef<SVGSVGElement>(null);
   const chimed = useRef(false);
   const [idle, setIdle] = useState(true);
+  const [done, setDone] = useState(false);
   const { bars, width } = useBars(11, 120);
   const ref = useScanOnView<HTMLElement>({ id: "name", label: "ESAT CESUR™", value: "×1" });
 
@@ -68,28 +69,27 @@ export default function Hero() {
   }, []);
 
   const onMove = (e: React.PointerEvent) => {
+    if (chimed.current) return;
     const r = wrap.current?.getBoundingClientRect();
     if (!r) return;
     const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     wrap.current?.style.setProperty("--x", `${(f * 100).toFixed(2)}%`);
     if (f > 0.97 && !chimed.current) {
       chimed.current = true;
+      setDone(true); // fully scanned: the name stays
       chime();
     }
   };
 
-  const onLeave = () => {
-    setIdle(true);
-    chimed.current = false;
-  };
+  const onLeave = () => setIdle(true);
 
   return (
     <section id="top" className="scr hero" ref={ref}>
       <div className="mono hero-role">FRONTEND-HEAVY FULLSTACK DEVELOPER</div>
       <div
-        className={`hero-name${idle ? " is-idle" : ""}`}
+        className={`hero-name${done ? " is-done" : idle ? " is-idle" : ""}`}
         ref={wrap}
-        data-cursor="SCAN"
+        data-cursor={done ? undefined : "SCAN"}
         onPointerEnter={() => setIdle(false)}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
@@ -101,7 +101,7 @@ export default function Hero() {
         <div className="hero-laser" />
       </div>
       <div className="mono hero-digits">7 042026 001337 5</div>
-      <div className="mono hero-cue">HOVER TO SCAN</div>
+      <div className="mono hero-cue">{done ? "SCROLL ↓" : "HOVER TO SCAN"}</div>
     </section>
   );
 }
