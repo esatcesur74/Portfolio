@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PROJECTS, type Project } from "./data";
+import { PROJECTS, type Media, type Project } from "./data";
 import { thermal } from "./dither";
 import { Barcode } from "./Hero";
 import { useReceipt, useScanOnView } from "./Receipt";
-import { beep } from "./sound";
+import { beep, chime } from "./sound";
 
-/** Image that is colour above the scan line and thermal-dithered below it. The line keeps scanning. */
+/** Image that scans once from thermal dither to colour, then stays in colour. */
 export function ScanImage({ src, w = 640, h = 400, className = "" }: { src: string; w?: number; h?: number; className?: string }) {
   const [dt, setDt] = useState<string>("");
   useEffect(() => {
@@ -36,7 +36,52 @@ function Preview({ project, innerRef }: { project: Project | null; innerRef: Rea
   );
 }
 
-export function ProjectReceipt({ project, onClose, onStep }: { project: Project; onClose: () => void; onStep: (d: number) => void }) {
+function ScanCode({ seed, onScanned }: { seed: number; onScanned: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [x, setX] = useState<number | null>(null);
+  const [done, setDone] = useState(false);
+  const move = (e: React.PointerEvent) => {
+    if (done || !box.current) return;
+    const r = box.current.getBoundingClientRect();
+    const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    setX(f);
+    if (f > 0.97) {
+      setDone(true);
+      chime();
+      onScanned();
+    }
+  };
+  return (
+    <div className={`cs-code ${done ? "is-done" : ""}`} ref={box} onPointerMove={move} onPointerLeave={() => setX(null)} data-cursor={done ? undefined : "SCAN"}>
+      <Barcode seed={seed} height={38} />
+      {x !== null && !done && <i className="cs-laser" style={{ left: `${x * 100}%` }} />}
+      <small className="mono">{done ? "SCANNED ✓" : "HOVER TO SCAN"}</small>
+    </div>
+  );
+}
+
+function Stage({ m, title }: { m: Media; title: string }) {
+  if (m.video)
+    return (
+      <div className={`cs-stage ${m.portrait ? "is-portrait" : ""}`}>
+        <video key={m.src} src={m.src} poster={m.poster} autoPlay muted loop playsInline />
+      </div>
+    );
+  return (
+    <div className="cs-stage">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img key={m.src} src={m.src} alt={title} />
+    </div>
+  );
+}
+
+/** Case page: media left, spec sheet right, navigation fixed at the top. No looping animation. */
+export function CasePage({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
+  const project = PROJECTS[index];
+  const next = PROJECTS[(index + 1) % PROJECTS.length];
+  const [sel, setSel] = useState(0);
+  const [scanned, setScanned] = useState(false);
+  const total = String(PROJECTS.length).padStart(2, "0");
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -46,56 +91,53 @@ export function ProjectReceipt({ project, onClose, onStep }: { project: Project;
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   }, [onClose, onStep]);
+  const media = project.gallery[sel] ?? project.gallery[0];
   return (
-    <div className="pr-backdrop" onClick={onClose}>
-      <div className="pr" onClick={(e) => e.stopPropagation()}>
-        <div className="pr-copy">
-          <div className="mono sec-label">{project.no} · {project.meta.toUpperCase()}</div>
-          <h2 className="pr-title">{project.title}</h2>
-          <p className="pr-lead">{project.lead}</p>
-          <p className="pr-body">{project.body}</p>
-          {project.quote && (
-            <>
-              <blockquote className="pr-quote">{project.quote}</blockquote>
-              <div className="mono muted small">— MESTA EMPLOYEE, FEEDBACK SESSION</div>
-            </>
-          )}
-          {project.sub && (
-            <div className="pr-sub">
-              {project.sub.map((s) => (
-                <a key={s.title} href={s.url} target="_blank" rel="noreferrer" data-cursor={s.label.toUpperCase()}>
-                  <b>{s.title} ↗</b>
-                  <span>{s.text}</span>
-                </a>
+    <div className="cs" role="dialog" aria-label={project.title} data-lenis-prevent>
+      <header className="cs-bar mono">
+        <button className="cs-back" onClick={onClose} data-cursor="BACK"><i>←</i>BACK TO WORK</button>
+        <span className="cs-mid">CASE {project.no} / {total} · {project.title.toUpperCase()}</span>
+        <span className="cs-arrows">
+          <span className="cs-next">{next.title.toUpperCase()}</span>
+          <button onClick={() => onStep(-1)} data-cursor="PREV" aria-label="Previous case">←</button>
+          <button onClick={() => onStep(1)} data-cursor="NEXT" aria-label="Next case">→</button>
+        </span>
+        <i className="cs-prog"><b style={{ width: `${((index + 1) / PROJECTS.length) * 100}%` }} /></i>
+      </header>
+      <div className="cs-wrap" key={project.id}>
+        <div className="cs-media">
+          <Stage m={media} title={project.title} />
+          {project.gallery.length > 1 && (
+            <div className="cs-thumbs">
+              {project.gallery.map((g, i) => (
+                <button key={g.src} className={i === sel ? "is-on" : ""} onClick={() => setSel(i)} data-cursor={g.video ? "PLAY" : "VIEW"}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g.video ? g.poster ?? project.gallery[1]?.src : g.src} alt="" />
+                  {g.video && <span>▶</span>}
+                </button>
               ))}
             </div>
           )}
-          <div className="chips">{project.tags.map((t) => <span className="chip" key={t}>{t}</span>)}</div>
         </div>
-        <div className="rcpt pr-rcpt printing" key={project.id}>
-          <div className="row"><b>CESUR®</b><span>CASE {project.no} / {String(PROJECTS.length).padStart(2, "0")}</span></div>
-          <hr />
-          <div className="pr-name">{project.title.toUpperCase()}</div>
-          {project.id === "ekip" ? (
-            <video className="pr-video" src="/images/vid4.mp4" autoPlay muted loop playsInline />
-          ) : (
-            <ScanImage src={project.image} w={640} h={400} />
-          )}
-          <div className="pr-rows">
-            {project.rows.map(([k, v]) => <div className="row" key={k}><span>{k.toUpperCase()}</span><span>{v.toUpperCase()}</span></div>)}
+        <div className="cs-info">
+          <div className="mono cs-meta">{project.no} · {project.meta.toUpperCase()} · {project.year.toUpperCase()}</div>
+          <h2 className="cs-title" style={{ fontSize: project.title.length <= 5 ? 86 : project.title.length <= 9 ? 64 : 54 }}>{project.title.toUpperCase()}</h2>
+          <p className="cs-lead">{project.lead}</p>
+          <p className="cs-body">{project.body}</p>
+          <div className="cs-spec mono">
+            {project.rows.map(([k, v]) => <div key={k}><span>{k.toUpperCase()}</span><span>{v.toUpperCase()}</span></div>)}
           </div>
-          <hr />
-          <div className="pr-code"><Barcode seed={project.no.charCodeAt(1) * 31} height={46} /><i className="laser-h" /></div>
-          {project.url ? (
-            <a className="ctr pr-cta" href={project.url} target="_blank" rel="noreferrer" data-cursor="OPEN SITE">SCANNED · OPEN LIVE ↗</a>
-          ) : (
-            <div className="ctr pr-cta">SCANNED · THANK YOU</div>
+          {project.quote && (
+            <p className="cs-quote">{project.quote}{project.quoteBy && <small className="mono">{project.quoteBy.toUpperCase()}</small>}</p>
           )}
-        </div>
-        <div className="pr-nav mono">
-          <button onClick={() => onStep(-1)} data-cursor="PREV">← PREV</button>
-          <button onClick={onClose} data-cursor="CLOSE">✕ CLOSE</button>
-          <button onClick={() => onStep(1)} data-cursor="NEXT">NEXT →</button>
+          <div className="cs-foot">
+            <ScanCode key={project.id} seed={project.no.charCodeAt(1) * 31} onScanned={() => setScanned(true)} />
+            {project.url && (
+              <a className={`cs-cta mono ${scanned ? "is-lit" : ""}`} href={project.url} target="_blank" rel="noreferrer" data-cursor="OPEN">
+                {(project.cta ?? "Open").toUpperCase()} ↗
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -145,8 +187,9 @@ export default function Work() {
       </div>
       <Preview project={hover} innerRef={pv} />
       {open !== null && (
-        <ProjectReceipt
-          project={PROJECTS[open]}
+        <CasePage
+          key={open}
+          index={open}
           onClose={() => setOpen(null)}
           onStep={(d) => openAt((open + d + PROJECTS.length) % PROJECTS.length)}
         />

@@ -27,6 +27,7 @@ export function Ekip() {
       }}>
         <video ref={vid} src="/images/vid4.mp4" autoPlay muted loop playsInline preload="metadata" />
         <figcaption className="mono"><span>▶ OSLO CAMPAIGN</span><span>♪ {sound ? "ON" : "OFF"}</span></figcaption>
+        <div className="mono ekip-credit">VIDEO · AKIF AKGUN · BASHIR MOHAMMED</div>
       </figure>
       <div className="ekip-list mono">
         <div className="muted">SELECTED PROJECTS</div>

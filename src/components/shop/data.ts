@@ -11,8 +11,15 @@ export type Project = {
   tags: string[];
   url?: string;
   quote?: string;
-  sub?: { title: string; text: string; url: string; label: string }[];
+  quoteBy?: string;
+  cta?: string;
+  /** Case-page media. The first item is shown big; a video autoplays muted. */
+  gallery: Media[];
 };
+
+export type Media = { src: string; video?: boolean; poster?: string; portrait?: boolean };
+
+const c = (f: string): Media => ({ src: `/images/case/${f}` });
 
 export const PROJECTS: Project[] = [
   {
@@ -32,6 +39,8 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["React", "TypeScript", "MapLibre", ".NET", "PostgreSQL"],
     quote: "«10, veldig moderne design og bruker Mestas farger.»",
+    quoteBy: "Mesta employee · feedback session",
+    gallery: [c("mesta.jpg"), c("mesta-dark.jpg"), c("mesta-salt.jpg"), c("mesta-overview.jpg"), c("mesta-report.jpg")],
   },
   {
     id: "ai-trainer",
@@ -49,6 +58,7 @@ export const PROJECTS: Project[] = [
       ["Status", "In development"],
     ],
     tags: ["React Native", "Expo", "FastAPI", "Python", "Claude"],
+    gallery: [c("aitrainer-mock.jpg")],
   },
   {
     id: "liva-food",
@@ -67,40 +77,33 @@ export const PROJECTS: Project[] = [
     ],
     tags: ["HTML5", "CSS3", "Vanilla JS", "Cloudflare Pages"],
     url: "https://www.livafood.nl",
+    cta: "Open live site",
+    gallery: [c("liva-menu.jpg"), c("liva-about.jpg"), c("liva-catering.jpg"), c("liva-food.jpg")],
   },
   {
-    id: "independent",
+    id: "stok",
     no: "04",
-    title: "Independent Work",
-    meta: "Design · Motion · Data",
-    year: "Ongoing",
-    image: "/images/conceptrestaurant.png",
-    lead: "Self-directed projects built to explore an idea properly.",
-    body: "Visual concepts, interaction studies and data products where I set the brief, design the system and build the result.",
+    title: "Stok",
+    meta: "Product · SaaS",
+    year: "2026",
+    image: "/images/case/stok-dashboard.jpg",
+    lead: "Stock, sales and profit for clothing drops.",
+    body: "Online and pop-up sales side by side, the real profit on every sale and VAT for the term already calculated. I own the product: cost, landed cost, VAT and profit rules, design and development, built together with Claude.",
     rows: [
-      ["Items", "×3"],
-      ["Scope", "Brand · Motion · Data"],
+      ["Role", "Product owner · Full-stack"],
+      ["Stack", "Next.js 16 · Prisma · Supabase"],
+      ["Integrations", "Shopify · Vipps · Norges Bank · MCP"],
+      ["Status", "Live · in testing"],
     ],
-    tags: ["GSAP", "Three.js", "Python", "Streamlit"],
-    sub: [
-      {
-        title: "Liva Concept",
-        text: "A fictional street-food identity built around oversized type and bold colour.",
-        url: "https://esatcesur74.github.io/Concept-Restaurant/",
-        label: "Visit concept",
-      },
-      {
-        title: "Motion Gallery",
-        text: "An interaction playground for floating imagery, depth and parallax.",
-        url: "https://esatcesur74.github.io/gsap_training/",
-        label: "Open gallery",
-      },
-      {
-        title: "eScout",
-        text: "Football recruitment database ranking 230 centre-backs by system fit (462 scores). Work in progress.",
-        url: "https://github.com/esatcesur74/scout",
-        label: "View on GitHub",
-      },
+    tags: ["Next.js 16", "TypeScript", "Tailwind v4", "Prisma 7", "PostgreSQL", "Supabase", "Vercel", "Shopify Admin API", "MCP"],
+    url: "https://ekip-nine.vercel.app",
+    cta: "Open Stok",
+    gallery: [
+      { src: "/images/stok-promo.mp4", video: true, poster: "/images/case/stok-poster.jpg" },
+      c("stok-dashboard.jpg"),
+      c("stok-channels.jpg"),
+      c("stok-sales.jpg"),
+      c("stok-vat.jpg"),
     ],
   },
   {
@@ -111,13 +114,15 @@ export const PROJECTS: Project[] = [
     year: "2022–25",
     image: "/images/rapportsiden.png",
     lead: "Bachelor in Information Technology at OsloMet. Graded A.",
-    body: "Engineering foundations applied through real projects.",
+    body: "Engineering foundations applied through real projects: UX and accessibility, full-stack web systems, applied AI and data.",
     rows: [
       ["School", "OsloMet"],
       ["Degree", "Bachelor · IT"],
       ["Grade", "A"],
+      ["Focus", "UX · Web · AI · Systems"],
     ],
     tags: ["Figma", "React", "Python", "Java"],
+    gallery: [c("oslomet-graduation.jpg"), c("mesta-report.jpg"), c("mesta-overview.jpg")],
   },
   {
     id: "ekip",
@@ -132,9 +137,12 @@ export const PROJECTS: Project[] = [
       ["Role", "COO & CFO"],
       ["Active", "3+ years"],
       ["Reach", "100K+ views"],
+      ["Video", "Akif Akgun · Bashir Mohammed"],
     ],
     tags: ["Creative direction", "Production", "Marketing", "Finance"],
     url: "https://ekipeu.com/",
+    cta: "Visit Ekip",
+    gallery: [{ src: "/images/vid4.mp4", video: true, portrait: true }, c("ekip-1.jpg"), c("ekip-2.jpg"), c("ekip-3.jpg")],
   },
 ];
 
