@@ -9,6 +9,7 @@
   --green: #5dff8a;
   --sans: var(--font-sans), "Inter", system-ui, sans-serif;
   --mono: var(--font-mono), ui-monospace, monospace;
+  --display: var(--font-display), "Archivo", system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -98,15 +99,21 @@ html.has-laser, html.has-laser * { cursor: none !important; }
 .loader-foot { position: absolute; bottom: 44px; font-size: 12px; color: #888; }
 
 /* ---------- hero ---------- */
-.hero { display: flex; flex-direction: column; justify-content: center; }
-.hero-name { --x: 62%; position: relative; width: min(1260px, 100%); height: clamp(110px, 17vw, 250px); margin-top: 6vh; }
-.hero-letters { position: absolute; inset: 0; font: 300 clamp(80px, 16.4vw, 236px)/1 var(--sans); letter-spacing: -.047em; white-space: nowrap; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
-.hero-bars { position: absolute; left: 0; top: 9%; width: 97%; height: 80%; clip-path: inset(0 0 0 calc(var(--x) + 8px)); color: var(--ink); }
-.hero-laser { position: absolute; left: var(--x); top: -20px; bottom: -60px; width: 2.5px; background: var(--red); box-shadow: 0 0 10px 2px rgba(255, 40, 20, .7), 0 0 40px 8px rgba(255, 40, 20, .25); }
-.hero-laser span { position: absolute; top: -26px; left: 12px; color: var(--red); font-size: 11px; white-space: nowrap; }
-.hero-digits { margin: 70px 0 0 auto; margin-right: max(0px, calc(100% - 1260px)); width: min(560px, 60%); font-size: clamp(14px, 1.5vw, 22px); letter-spacing: .6em; }
-.hero-role { margin-top: 18px; font-size: 13px; }
-.hero-cue { position: absolute; left: clamp(20px, 5vw, 92px); bottom: 50px; font-size: 12px; color: #777; }
+.hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.hero-role { font-size: 12px; letter-spacing: .3em; color: #666; margin-bottom: 38px; }
+.hero-name { --x: 0%; position: relative; display: inline-block; cursor: none; }
+.hero-letters { white-space: nowrap; line-height: .9; font-family: var(--display); font-weight: 800; font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: -.04em; font-size: 13vw; clip-path: inset(-20px calc(100% - var(--x)) -20px -20px); }
+.hero-bars { position: absolute; left: 0; width: 100%; color: var(--ink); clip-path: inset(0 0 0 calc(var(--x) + 6px)); }
+.hero-laser { position: absolute; left: var(--x); top: -40px; bottom: -40px; width: 2px; background: var(--red); box-shadow: 0 0 8px 2px rgba(255, 40, 20, .6), 0 0 34px 8px rgba(255, 40, 20, .18); pointer-events: none; }
+.hero-name.is-idle .hero-laser { display: none; }
+.hero-name.is-idle .hero-letters { clip-path: inset(0 100% 0 0); }
+.hero-name.is-idle .hero-bars { clip-path: none; }
+.hero-digits { margin-top: 34px; font-size: clamp(13px, 1.2vw, 18px); letter-spacing: .55em; padding-left: .55em; }
+@media (hover: none) {
+  .hero-name .hero-letters, .hero-name.is-idle .hero-letters { clip-path: none; }
+  .hero-name .hero-bars, .hero-name .hero-laser { display: none; }
+}
+.hero-cue { position: absolute; left: 0; right: 0; bottom: 44px; font-size: 11px; letter-spacing: .3em; color: #888; }
 
 /* ---------- work ---------- */
 .work-lead { margin: 0 0 54px; font: 300 clamp(24px, 2.4vw, 34px)/1.15 var(--sans); letter-spacing: -.03em; max-width: 1000px; }
@@ -253,7 +260,7 @@ html.has-laser, html.has-laser * { cursor: none !important; }
   .flag { width: 44px; height: 30px; }
   .mini-receipt { width: 200px; right: 12px; bottom: 12px; }
   .sign-foot { position: static; margin-top: 30px; }
-  .hero-digits { margin-left: 0; width: auto; letter-spacing: .3em; }
+  .hero-digits { letter-spacing: .3em; padding-left: .3em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scan-color, .scan-line, .coin, .printing { animation: none; }

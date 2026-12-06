@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { beep } from "./sound";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { chime } from "./sound";
 import { useScanOnView } from "./Receipt";
 
 const NAME = "ESAT CESUR";
@@ -34,49 +34,74 @@ export function Barcode({ seed = 7, height = 40, className = "" }: { seed?: numb
 
 export default function Hero() {
   const wrap = useRef<HTMLDivElement>(null);
-  const lastLetter = useRef(-1);
-  const auto = useRef(true);
-  const { bars, width } = useBars(11, 150);
-  const setX = (f: number) => wrap.current?.style.setProperty("--x", `${(f * 100).toFixed(2)}%`);
+  const letters = useRef<HTMLDivElement>(null);
+  const barsRef = useRef<SVGSVGElement>(null);
+  const chimed = useRef(false);
+  const [idle, setIdle] = useState(true);
+  const { bars, width } = useBars(11, 120);
   const ref = useScanOnView<HTMLElement>({ id: "name", label: "ESAT CESUR™", value: "×1" });
 
+  // Fit the name to 80% of the viewport and lay the bars exactly over the cap height.
   useEffect(() => {
-    // idle auto-scan until the user moves the laser
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      if (auto.current) setX(0.5 + Math.sin((t - t0) / 1400) * 0.42);
-      raf = requestAnimationFrame(tick);
+    const L = letters.current, B = barsRef.current;
+    if (!L || !B) return;
+    const fit = () => {
+      L.style.fontSize = "";
+      const cs = getComputedStyle(L);
+      const fs = (parseFloat(cs.fontSize) * window.innerWidth * 0.8) / L.scrollWidth;
+      L.style.fontSize = `${fs}px`;
+      const c = document.createElement("canvas").getContext("2d");
+      if (!c) return;
+      c.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      const cap = c.measureText("E").actualBoundingBoxAscent;
+      const probe = document.createElement("span");
+      probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+      L.appendChild(probe);
+      const baseline = probe.getBoundingClientRect().top - L.getBoundingClientRect().top;
+      probe.remove();
+      B.style.top = `${baseline - cap}px`;
+      B.style.height = `${cap}px`;
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    void document.fonts.ready.then(fit);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, []);
 
   const onMove = (e: React.PointerEvent) => {
     const r = wrap.current?.getBoundingClientRect();
     if (!r) return;
-    auto.current = false;
     const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-    setX(f);
-    const li = Math.floor(f * NAME.length);
-    if (li !== lastLetter.current) {
-      lastLetter.current = li;
-      if (NAME[li] && NAME[li] !== " ") beep(1700 + li * 40, 0.04, 0.025);
+    wrap.current?.style.setProperty("--x", `${(f * 100).toFixed(2)}%`);
+    if (f > 0.97 && !chimed.current) {
+      chimed.current = true;
+      chime();
     }
   };
 
+  const onLeave = () => {
+    setIdle(true);
+    chimed.current = false;
+  };
+
   return (
-    <section id="top" className="scr hero" ref={ref} onPointerMove={onMove} onPointerLeave={() => (auto.current = true)}>
-      <div className="hero-name" ref={wrap}>
-        <div className="hero-letters">{NAME}</div>
-        <svg className="hero-bars" viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden>
+    <section id="top" className="scr hero" ref={ref}>
+      <div className="mono hero-role">FRONTEND-HEAVY FULLSTACK DEVELOPER</div>
+      <div
+        className={`hero-name${idle ? " is-idle" : ""}`}
+        ref={wrap}
+        data-cursor="SCAN"
+        onPointerEnter={() => setIdle(false)}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+      >
+        <div className="hero-letters" ref={letters} aria-label={NAME}>{NAME}</div>
+        <svg className="hero-bars" ref={barsRef} viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden>
           {bars.map((b, i) => <rect key={i} x={b.x} y={0} width={b.w} height={100} fill="currentColor" />)}
         </svg>
-        <div className="hero-laser"><span className="mono">♪ BEEP</span></div>
+        <div className="hero-laser" />
       </div>
       <div className="mono hero-digits">7 042026 001337 5</div>
-      <div className="mono hero-role">FRONTEND-HEAVY<br />FULLSTACK DEVELOPER</div>
-      <div className="mono hero-cue">SCROLL ↓ TO SCAN</div>
+      <div className="mono hero-cue">HOVER TO SCAN</div>
     </section>
   );
 }
