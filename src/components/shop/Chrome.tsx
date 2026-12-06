@@ -48,7 +48,7 @@ export function Nav() {
 const LAYERS = 8; // coin thickness
 
 /**
- * One real coin toss: it launches, flips slowly enough to read HEADS / TAILS,
+ * One real coin toss: it launches, flips slowly enough to tell the two faces apart,
  * and the bar fills during the flight. On the way down the loader fades away
  * and the coin keeps falling onto the site, bounces once and disappears.
  */
@@ -56,7 +56,6 @@ export function Loader() {
   const coin = useRef<HTMLDivElement>(null);
   const shadow = useRef<HTMLDivElement>(null);
   const [pct, setPct] = useState(0);
-  const [side, setSide] = useState<"HEADS" | "TAILS">("HEADS");
   const [phase, setPhase] = useState<"load" | "reveal" | "done">("load");
 
   useEffect(() => {
@@ -64,7 +63,7 @@ export function Loader() {
     const LAUNCH = 0.35, FLIGHT = reduce ? 0.6 : 2.6, BOUNCE = 0.35, FADE = 0.35;
     const HALF_TURNS = 6; // even = lands on HEADS
     const t0 = performance.now();
-    let raf = 0, revealed = false, lastPct = -1, lastSide = "";
+    let raf = 0, revealed = false, lastPct = -1;
     const tick = (now: number) => {
       const t = (now - t0) / 1000;
       const vh = innerHeight / 100;
@@ -79,8 +78,6 @@ export function Loader() {
         sc = 1 + 0.18 * Math.sin(u * Math.PI);
         const p = Math.min(100, Math.round((u / 0.62) * 100));
         if (p !== lastPct) { lastPct = p; setPct(p); }
-        const s = Math.cos((rot * Math.PI) / 180) >= 0 ? "HEADS" : "TAILS";
-        if (s !== lastSide) { lastSide = s; setSide(s); }
         if (!revealed && u > 0.62) { revealed = true; setPhase("reveal"); }
       } else {
         const b = t - LAUNCH - FLIGHT;
@@ -107,12 +104,10 @@ export function Loader() {
   return (
     <>
       <div className={`loader ${phase !== "load" ? "is-gone" : ""}`} aria-hidden>
-        <div className="mono loader-side">{side}</div>
         <div className="loader-meta">
           <div className="mono loader-pct">LOADING · {pct}%</div>
           <div className="loader-bar"><i style={{ width: `${pct}%` }} /></div>
         </div>
-        <div className="mono loader-foot">HEADS = ENTER · TAILS = HIRE</div>
       </div>
       <div className="toss" aria-hidden>
         <div className="toss-shadow" ref={shadow} />
@@ -120,8 +115,8 @@ export function Loader() {
           {Array.from({ length: LAYERS }, (_, i) => (
             <i key={i} className="coin-edge" style={{ transform: `translateZ(${(i - (LAYERS - 1) / 2) * 1.6}px)` }} />
           ))}
-          <div className="coin-face"><b>C®</b><small>HEADS · ENTER</small></div>
-          <div className="coin-face back"><b>HIRE</b><small>TAILS</small></div>
+          <div className="coin-face"><b>C</b></div>
+          <div className="coin-face back"><i className="coin-lines" /></div>
         </div>
       </div>
     </>
