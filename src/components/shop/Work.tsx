@@ -2,39 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PROJECTS, type Media, type Project } from "./data";
-import { thermal } from "./dither";
 import { Barcode } from "./Hero";
 import { useReceipt, useScanOnView } from "./Receipt";
 import { beep, chime } from "./sound";
 
-/** Image that scans once from thermal dither to colour, then stays in colour. */
-export function ScanImage({ src, w = 640, h = 400, className = "" }: { src: string; w?: number; h?: number; className?: string }) {
-  const [dt, setDt] = useState<string>("");
-  useEffect(() => {
-    let live = true;
-    thermal(src, w, h).then((u) => live && setDt(u)).catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [src, w, h]);
-  return (
-    <div className={`scan-img ${className}`} style={{ aspectRatio: `${w}/${h}` }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {dt && <img src={dt} alt="" className="scan-dither" />}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" className="scan-color" />
-      <i className="scan-line" />
-    </div>
-  );
-}
 
-function Preview({ project, innerRef }: { project: Project | null; innerRef: React.RefObject<HTMLDivElement | null> }) {
-  return (
-    <div ref={innerRef} className={`work-preview ${project ? "is-on" : ""}`} aria-hidden>
-      {project && <ScanImage key={project.id} src={project.image} w={480} h={300} />}
-    </div>
-  );
-}
 
 function ScanCode({ seed, onScanned }: { seed: number; onScanned: () => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -146,7 +118,6 @@ export function CasePage({ index, onClose, onStep }: { index: number; onClose: (
 
 export default function Work() {
   const [hover, setHover] = useState<Project | null>(null);
-  const pv = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
   const ref = useScanOnView<HTMLElement>({ id: "work", label: "SELECTED WORK", value: "×6" });
   const { scan } = useReceipt();
@@ -167,7 +138,6 @@ export default function Work() {
       <h2 className="work-lead">Products, platforms and identities built from idea to release.</h2>
       <div
         className={`work-list ${hover ? "has-hover" : ""}`}
-        onPointerMove={(e) => pv.current && (pv.current.style.transform = `translate3d(${e.clientX + 28}px, ${e.clientY - 120}px, 0) rotate(-3deg)`)}
         onPointerLeave={() => setHover(null)}
       >
         {PROJECTS.map((p, i) => (
@@ -182,10 +152,11 @@ export default function Work() {
             <span className="t">{p.title}</span>
             <span className="mono m">{p.meta.toUpperCase()}</span>
             <span className="mono y">{p.year.toUpperCase()}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="work-thumb" src={p.image} alt="" loading="lazy" />
           </button>
         ))}
       </div>
-      <Preview project={hover} innerRef={pv} />
       {open !== null && (
         <CasePage
           key={open}

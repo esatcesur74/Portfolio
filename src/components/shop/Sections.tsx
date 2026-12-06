@@ -9,33 +9,31 @@ import { FLAGS, FLAG_ROWS } from "./flags";
 
 export function Ekip() {
   const ref = useScanOnView<HTMLElement>({ id: "ekip", label: "EKIP", value: "3+ YRS" });
-  const vid = useRef<HTMLVideoElement>(null);
-  const [sound, setSound] = useState(false);
   return (
     <section className="scr dark ekip" ref={ref}>
-      <div className="mono sec-label">06 · BRAND & CREATIVE DIRECTION</div>
       <div className="ekip-copy">
-        <h2 className="ekip-title">Ekip</h2>
-        <p>An Oslo-based clothing brand built with a close team. Campaigns shot across Oslo, Amsterdam and Nice.</p>
-        <div className="chips">{["COO & CFO", "Creative direction", "Production", "Marketing", "Finance"].map((t) => <span className="chip" key={t}>{t}</span>)}</div>
+        <div className="mono ekip-lab">06 · <b>EKIP</b> · OSLO</div>
+        <h2 className="ekip-title">EKIP</h2>
+        <div className="mono ekip-role">CO-FOUNDER &amp; ENTREPRENEUR</div>
+        <p>An Oslo-based clothing brand I built with a close team. From first sketch to sold-out drop: campaigns, production, finance and the digital presence.</p>
+        <div className="ekip-spec mono">
+          {[["ROLE", "CO-FOUNDER · COO & CFO"], ["SINCE", "2022"], ["CAMPAIGNS", "OSLO · AMSTERDAM · NICE"]].map(([k, v]) => (
+            <div key={k}><span>{k}</span><span>{v}</span></div>
+          ))}
+        </div>
       </div>
-      <figure className="ekip-video" data-cursor={sound ? "SOUND OFF" : "SOUND ON"} onClick={() => {
-        const v = vid.current;
-        if (!v) return;
-        v.muted = !v.muted;
-        setSound(!v.muted);
-      }}>
-        <video ref={vid} src="/images/vid4.mp4" autoPlay muted loop playsInline preload="metadata" />
-        <figcaption className="mono"><span>▶ OSLO CAMPAIGN</span><span>♪ {sound ? "ON" : "OFF"}</span></figcaption>
+      <figure className="ekip-video">
+        <video src="/images/vid4.mp4" autoPlay muted loop playsInline preload="metadata" />
+        <figcaption className="mono"><span>▶ OSLO CAMPAIGN</span></figcaption>
         <div className="mono ekip-credit">VIDEO · AKIF AKGUN · BASHIR MOHAMMED</div>
       </figure>
-      <div className="ekip-list mono">
-        <div className="muted">SELECTED PROJECTS</div>
-        {[["KARPE WORLD", "VIEW"], ["MUNCH UNG", "VIEW"], ["POP-UP KUNSTHALL", "SOLD OUT"], ["SOCIAL MEDIA", "100K+ VIEWS"]].map(([a, b]) => (
-          <div className="dot-row" key={a}><span>{a}</span><i /><span>{b}</span></div>
+      <div className="ekip-list">
+        <div className="mono ekip-lab">SELECTED PROJECTS</div>
+        {[["Karpe World", "COLLAB"], ["Munch Ung", "EXHIBITION"], ["Pop-up Kunsthall", "SOLD OUT"], ["Social media", "100K+ VIEWS"]].map(([a, b], i) => (
+          <div className="ekip-row" key={a}><span className="mono">{String(i + 1).padStart(2, "0")}</span><span>{a}</span><span className="mono">{b}</span></div>
         ))}
         <div className="ekip-stats">
-          {[["3+", "YEARS"], ["80K+", "VISITS"], ["1000s", "VIEWS"]].map(([a, b]) => <div key={b}><b>{a}</b><span>{b}</span></div>)}
+          {[["3+", "YEARS"], ["80K+", "VISITS"], ["100K+", "VIEWS"]].map(([a, b]) => <div key={b}><b>{a}</b><span className="mono">{b}</span></div>)}
         </div>
         <a className="pill" href="https://ekipeu.com/" target="_blank" rel="noreferrer" data-cursor="VISIT">VISIT EKIPEU.COM ↗</a>
       </div>
