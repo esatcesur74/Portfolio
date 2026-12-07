@@ -185,7 +185,7 @@ export const EKIP_PROJECTS: EkipProject[] = [
   {
     title: "Pop-up Kunsthall",
     tag: "SOLD OUT",
-    date: "FEB 2026",
+    date: "JAN 2026",
     media: [e("popup-1.jpg", 0.750), e("popup-3.jpg", 1.480), e("popup-2.jpg", 0.670)],
     notes: [["POP-UP", "One-day pop-up at Kunsthall Oslo."], ["CROWD", "200+ people came through the doors."], ["SOLD OUT", "Every piece was gone in 4 hours."]],
     collab: [...TEAM, "Index.oslo"],
