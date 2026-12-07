@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CONTACT, COURSES, STACK } from "./data";
+import { CONTACT, COURSES, EKIP_PROJECTS, STACK } from "./data";
 import { Barcode } from "./Hero";
 import { useScanOnView } from "./Receipt";
 import { useOsloTime } from "./Chrome";
 import { FLAGS, FLAG_ROWS } from "./flags";
+import { beep } from "./sound";
 
 export function Ekip() {
   const ref = useScanOnView<HTMLElement>({ id: "ekip", label: "EKIP", value: "3+ YRS" });
+  const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    document.body.style.overflow = open === null ? "" : "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
   return (
     <section className="scr dark ekip" ref={ref}>
       <div className="ekip-copy">
@@ -34,15 +40,83 @@ export function Ekip() {
       </figure>
       <div className="ekip-list">
         <div className="mono ekip-lab">SELECTED PROJECTS</div>
-        {[["Karpe World", "COLLAB"], ["Munch Ung", "EXHIBITION"], ["Pop-up Kunsthall", "SOLD OUT"], ["Social media", "100K+ VIEWS"]].map(([a, b], i) => (
-          <div className="ekip-row" key={a}><span className="mono">{String(i + 1).padStart(2, "0")}</span><span>{a}</span><span className="mono">{b}</span></div>
+        {EKIP_PROJECTS.map((p, i) => (
+          <button className="ekip-row" key={p.title} onClick={() => setOpen(i)} data-cursor="SCAN">
+            <span className="mono">{String(i + 1).padStart(2, "0")}</span><span>{p.title}</span><span className="mono">{p.tag}</span>
+          </button>
         ))}
         <div className="ekip-stats">
           {[["3+", "YEARS"], ["80K+", "VISITS"], ["100K+", "VIEWS"]].map(([a, b]) => <div key={b}><b>{a}</b><span className="mono">{b}</span></div>)}
         </div>
         <a className="pill" href="https://ekipeu.com/" target="_blank" rel="noreferrer" data-cursor="VISIT">VISIT EKIPEU.COM ↗</a>
       </div>
+      {open !== null && (
+        <EkipScan
+          key={open}
+          index={open}
+          onClose={() => setOpen(null)}
+          onStep={(d) => setOpen((open + d + EKIP_PROJECTS.length) % EKIP_PROJECTS.length)}
+        />
+      )}
     </section>
+  );
+}
+
+/** Selected EKIP project: a red laser sweeps down and prints a numbered strip with notes. */
+function EkipScan({ index, onClose, onStep }: { index: number; onClose: () => void; onStep: (d: number) => void }) {
+  const p = EKIP_PROJECTS[index];
+  useEffect(() => {
+    beep(1320, 0.05, 0.03);
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onStep(1);
+      if (e.key === "ArrowLeft") onStep(-1);
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [onClose, onStep]);
+  return (
+    <div className="es" role="dialog" aria-label={p.title} data-lenis-prevent>
+      <div className="es-top mono">
+        <span>EKIP · {String(index + 1).padStart(2, "0")} / {String(EKIP_PROJECTS.length).padStart(2, "0")}</span>
+        <span className="es-nav">
+          <button onClick={() => onStep(-1)} aria-label="Previous project" data-cursor="PREV">←</button>
+          <button onClick={() => onStep(1)} aria-label="Next project" data-cursor="NEXT">→</button>
+          <button onClick={onClose} aria-label="Close" data-cursor="CLOSE">✕</button>
+        </span>
+      </div>
+      <div className="es-head">
+        <h3 className="es-title">{p.title}</h3>
+        <span className="es-tag mono">{p.tag}</span>
+        {p.date && <span className="es-date mono">{p.date}</span>}
+      </div>
+      <div className="es-strip">
+        {p.media.map((m, i) => (
+          <figure className="es-card" key={m.src} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
+            {m.video ? (
+              <video src={m.src} poster={m.poster} autoPlay muted loop playsInline />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={m.src} alt="" />
+            )}
+            <span className="es-num mono">{String(i + 1).padStart(2, "0")}</span>
+          </figure>
+        ))}
+        <i className="es-laser" />
+      </div>
+      <div className="es-notes">
+        {p.notes.map(([k, v], i) => (
+          <div key={k} style={{ animationDelay: `${0.9 + i * 0.12}s` }}>
+            <span className="mono">{String(i + 1).padStart(2, "0")} · {k}</span>
+            <p>{v}</p>
+          </div>
+        ))}
+      </div>
+      <div className="es-collab mono">
+        <span>COLLAB</span>
+        {p.collab.map((c, i) => <b key={c}>{i > 0 && <i>×</i>}{c.toUpperCase()}</b>)}
+      </div>
+    </div>
   );
 }
 
