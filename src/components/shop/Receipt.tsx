@@ -68,12 +68,17 @@ export function MiniReceipt() {
     return () => io.disconnect();
   }, []);
   if (!items.length) return null;
-  const shown = open ? items : items.slice(-3);
+  const shown = items;
+  if (!open)
+    return (
+      <aside className={`mini-receipt is-mini ${hidden ? "is-hidden" : ""}`} data-cursor="RECEIPT" onClick={() => setOpen(true)} role="button" aria-label="Open receipt">
+        <div className="row"><b>CESUR®</b><span>{items.length} {items.length === 1 ? "ITEM" : "ITEMS"} ↑</span></div>
+      </aside>
+    );
   return (
-    <aside className={`mini-receipt ${open ? "is-open" : ""} ${hidden && !open ? "is-hidden" : ""}`} data-cursor="RECEIPT" onClick={() => setOpen(!open)}>
+    <aside className="mini-receipt is-open" data-cursor="RECEIPT" onClick={() => setOpen(false)}>
       <div className="row"><b>CESUR®</b><span>{now}</span></div>
       <hr />
-      {!open && items.length > 3 && <div className="row muted"><span>… {items.length - 3} more</span><span /></div>}
       {shown.map((it, i) => (
         <div className="row print" key={it.id}>
           <span>{String(items.indexOf(it) + 1).padStart(2, "0")} {it.label}</span>
