@@ -8,27 +8,40 @@ import { beep, chime } from "./sound";
 
 
 
-function ScanCode({ seed, onScanned }: { seed: number; onScanned: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
+/** Project barcode. Scanning it with the laser opens the project link; a click or tap opens it too. */
+function ScanCode({ seed, url }: { seed: number; url?: string }) {
+  const box = useRef<HTMLAnchorElement & HTMLDivElement>(null);
   const [x, setX] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const move = (e: React.PointerEvent) => {
-    if (done || !box.current) return;
+    if (done || !box.current || e.pointerType !== "mouse") return;
     const r = box.current.getBoundingClientRect();
     const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     setX(f);
     if (f > 0.97) {
       setDone(true);
       chime();
-      onScanned();
+      if (url) {
+        const w = window.open(url, "_blank");
+        if (w) w.opener = null;
+        else setBlocked(true);
+      }
     }
   };
-  return (
-    <div className={`cs-code ${done ? "is-done" : ""}`} ref={box} onPointerMove={move} onPointerLeave={() => setX(null)} data-cursor={done ? undefined : "SCAN"}>
+  const label = !url ? (done ? "SCANNED ✓" : "HOVER TO SCAN") : done ? (blocked ? "SCANNED · CLICK TO OPEN ↗" : "LINK OPENED ↗") : "SCAN FOR THE LINK";
+  const inner = (
+    <>
       <Barcode seed={seed} height={38} />
       {x !== null && !done && <i className="cs-laser" style={{ left: `${x * 100}%` }} />}
-      <small className="mono">{done ? "SCANNED ✓" : "HOVER TO SCAN"}</small>
-    </div>
+      <small className="mono">{label}</small>
+    </>
+  );
+  const common = { className: `cs-code ${done ? "is-done" : ""}`, ref: box, onPointerMove: move, onPointerLeave: () => setX(null), "data-cursor": done ? "OPEN" : "SCAN" };
+  return url ? (
+    <a {...common} href={url} target="_blank" rel="noreferrer" aria-label="Open project link">{inner}</a>
+  ) : (
+    <div {...common}>{inner}</div>
   );
 }
 
@@ -54,7 +67,6 @@ export function CasePage({ index, onClose, onStep }: { index: number; onClose: (
   const project = PROJECTS[index];
   const next = PROJECTS[(index + 1) % PROJECTS.length];
   const [sel, setSel] = useState(0);
-  const [scanned, setScanned] = useState(false);
   const total = String(PROJECTS.length).padStart(2, "0");
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -105,12 +117,7 @@ export function CasePage({ index, onClose, onStep }: { index: number; onClose: (
             <p className="cs-quote">{project.quote}{project.quoteBy && <small className="mono">{project.quoteBy.toUpperCase()}</small>}</p>
           )}
           <div className="cs-foot">
-            <ScanCode key={project.id} seed={project.no.charCodeAt(1) * 31} onScanned={() => setScanned(true)} />
-            {project.url && (
-              <a className={`cs-cta mono ${scanned ? "is-lit" : ""}`} href={project.url} target="_blank" rel="noreferrer" data-cursor="OPEN">
-                {(project.cta ?? "Open").toUpperCase()} ↗
-              </a>
-            )}
+            <ScanCode key={project.id} seed={project.no.charCodeAt(1) * 31} url={project.url} />
           </div>
         </div>
       </div>
