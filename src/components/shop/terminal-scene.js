@@ -42,19 +42,19 @@ const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;const cl=(x,a=0,b=1)=>Math.min
 function tapIcon(col,alpha=1){g.save();g.translate(cx-30,cy);g.strokeStyle=col;g.lineCap='round';g.shadowColor=col;g.shadowBlur=10;
  [[12,8],[28,8.5],[44,9],[60,9.5]].forEach(([rad,lw],i)=>{g.lineWidth=lw;g.globalAlpha=alpha*(1-i*.12);g.beginPath();g.arc(0,0,rad,-.95,.95);g.stroke()});g.restore();g.globalAlpha=1}
 function hub(){let rg=g.createRadialGradient(cx,cy-20,10,cx,cy,82);rg.addColorStop(0,'#2a2c31');rg.addColorStop(1,'#0c0d0f');g.fillStyle=rg;g.beginPath();g.arc(cx,cy,82,0,7);g.fill();}
-function bottom(l1,l2,l3,c3='#fff'){g.textAlign='center';g.fillStyle='#a9abb0';g.font='300 34px '+SANS+'';g.fillText(l1,cx,630);
- g.fillStyle='#fff';g.font='600 74px '+SANS+'';g.fillText(l2,cx,715);g.fillStyle=c3;g.font='400 40px '+SANS+'';g.fillText(l3,cx,785);}
+function bottom(l1,l2,c2='#fff'){g.textAlign='center';g.fillStyle='#a9abb0';g.font='300 34px '+SANS+'';g.fillText(l1,cx,660);
+ g.fillStyle=c2;g.font='600 64px '+SANS+'';g.fillText(l2,cx,740);}
 function drawScreen(T0){g.clearRect(0,0,sw,sh);g.fillStyle='#1b1c1f';g.fillRect(0,0,sw,sh);
  if(T0<.95){ // idle / approaching: rings breathe
   const k=cl((T0-.4)/.5);[[250,.05],[200,.08],[150,.12],[105,.18]].forEach(([rad,o],i)=>{g.fillStyle=`rgba(255,255,255,${o+k*.06})`;g.beginPath();g.arc(cx,cy,rad*(1+k*.04*(4-i)),0,7);g.fill()});
   hub();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,82,0,7);g.stroke();tapIcon('#fff');
-  bottom('Total','1 Developer','Tap to hire');
+  bottom('Ready','Tap to hire');
  } else if(T0<1.55){ // NFC handshake: yellow waves
   const p=(T0-.95)/.6;
   for(let i=0;i<5;i++){const q=(p*1.6+i*.22)%1;g.strokeStyle=`rgba(255,201,40,${(1-q)*.85})`;g.lineWidth=10*(1-q)+2;g.beginPath();g.arc(cx,cy,90+q*200,0,7);g.stroke()}
   [[150,.10],[105,.16]].forEach(([rad,o])=>{g.fillStyle=`rgba(255,201,40,${o})`;g.beginPath();g.arc(cx,cy,rad,0,7);g.fill()});
   hub();g.strokeStyle=Y;g.lineWidth=3;g.beginPath();g.arc(cx,cy,82,0,7);g.stroke();tapIcon(Y);
-  bottom('Reading card','1 Developer','Hold still…',Y);
+  bottom('Reading card','Hold still…',Y);
  } else if(T0<2.45){ // processing
   const p=(T0-1.55)/.9;
   g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=10;g.beginPath();g.arc(cx,cy,110,0,7);g.stroke();
@@ -73,7 +73,7 @@ function drawScreen(T0){g.clearRect(0,0,sw,sh);g.fillStyle='#1b1c1f';g.fillRect(
   g.strokeStyle='#111';g.lineWidth=14;g.lineCap='round';g.lineJoin='round';
   const tp=cl(p*1.6);const P=[[cx-42,cy+2],[cx-12,cy+32],[cx+46,cy-30]];g.beginPath();g.moveTo(...P[0]);
   if(tp<.4){const q=tp/.4;g.lineTo(P[0][0]+(P[1][0]-P[0][0])*q,P[0][1]+(P[1][1]-P[0][1])*q)}else{g.lineTo(...P[1]);const q=(tp-.4)/.6;g.lineTo(P[1][0]+(P[2][0]-P[1][0])*q,P[1][1]+(P[2][1]-P[1][1])*q)}g.stroke();
-  bottom('Approved','1 Developer','Welcome aboard',Y);
+  bottom('Approved','Welcome aboard',Y);
   g.fillStyle='#6d6e72';g.font='22px '+MONO+'';g.fillText('AUTH 0042 · ••3705 · 21:54',cx,880);
  }
  if(T0<.95){g.fillStyle='#6d6e72';g.font='22px '+MONO+'';g.textAlign='center';g.fillText('CESUR® · ESAT CESUR',cx,900)}

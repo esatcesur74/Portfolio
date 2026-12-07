@@ -33,7 +33,7 @@ export function Nav() {
   }, []);
   return (
     <header className={`nav ${dark ? "is-dark" : ""}`}>
-      <a href="#top" data-cursor="TOP">ESAT CESUR™</a>
+      <a className="nav-logo" href="#top" data-cursor="TOP">ESAT CESUR<sup>™</sup></a>
       <span className="nav-c">CESUR® WEB GOODS · OSLO</span>
       <span className="nav-r">
         <span className="hide-sm">● {time} CET</span>
