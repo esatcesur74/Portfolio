@@ -174,25 +174,26 @@ export type EkipProject = {
   title: string;
   tag: string;
   date?: string;
-  media: { src: string; video?: boolean; poster?: string }[];
+  /** r = width / height, so the strip shows every photo uncropped. */
+  media: { src: string; r: number; video?: boolean; poster?: string }[];
   notes: [string, string][];
   collab: string[];
 };
-const e = (f: string) => ({ src: `/images/ekip/${f}` });
+const e = (f: string, r: number) => ({ src: `/images/ekip/${f}`, r });
 const TEAM = ["Akif Akgun", "Bashir Mohammed"];
 export const EKIP_PROJECTS: EkipProject[] = [
   {
     title: "Pop-up Kunsthall",
     tag: "SOLD OUT",
     date: "FEB 2026",
-    media: [e("popup-1.jpg"), e("popup-3.jpg"), e("popup-2.jpg")],
+    media: [e("popup-1.jpg", 0.750), e("popup-3.jpg", 1.480), e("popup-2.jpg", 0.670)],
     notes: [["POP-UP", "One-day pop-up at Kunsthall Oslo."], ["CROWD", "200+ people came through the doors."], ["SOLD OUT", "Every piece was gone in 4 hours."]],
     collab: [...TEAM, "Index.oslo"],
   },
   {
     title: "Karpe World",
     tag: "BOOTH",
-    media: [e("karpe-1.jpg"), e("karpe-2.jpg")],
+    media: [e("karpe-1.jpg", 1.489), e("karpe-2.jpg", 1.489)],
     notes: [["BOOTH", "Our own booth at Karpe World."], ["CONCEPT", "Built like a frukt og grønt corner shop."], ["RESPONSE", "Sold our pieces and got a lot of great feedback."]],
     collab: TEAM,
   },
@@ -200,14 +201,14 @@ export const EKIP_PROJECTS: EkipProject[] = [
     title: "Munch Ung",
     tag: "WORKSHOP · TALK",
     date: "NOV 2026",
-    media: [e("munch-1.jpg"), { src: "/images/ekip/munch-v1.mp4", video: true, poster: "/images/ekip/munch-v1.jpg" }, e("munch-2.jpg")],
+    media: [e("munch-1.jpg", 1.499), { src: "/images/ekip/munch-v1.mp4", r: 0.562, video: true, poster: "/images/ekip/munch-v1.jpg" }, e("munch-2.jpg", 1.496)],
     notes: [["DAY 1", "Free screen-printing workshop with Munch Ung and Index."], ["PARIS", "Filmed the PTSF factory and an interview with Pablo Attal."], ["DAY 2", "Pablo came to Oslo. Panel talk together on stage."]],
     collab: [...TEAM, "Index.oslo"],
   },
   {
     title: "Social media",
     tag: "90K+ / MONTH",
-    media: [e("social-1.jpg"), e("social-2.jpg"), e("social-3.jpg")],
+    media: [e("social-1.jpg", 0.670), e("social-2.jpg", 0.670), e("social-3.jpg", 0.667)],
     notes: [["PHOTO", "Campaign photography for every drop."], ["ADS", "Ads for drops and events."], ["REACH", "90K+ monthly profile visits."]],
     collab: [...TEAM, "Index.oslo"],
   },

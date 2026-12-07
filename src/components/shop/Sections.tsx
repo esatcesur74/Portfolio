@@ -90,9 +90,9 @@ function EkipScan({ index, onClose, onStep }: { index: number; onClose: () => vo
         <span className="es-tag mono">{p.tag}</span>
         {p.date && <span className="es-date mono">{p.date}</span>}
       </div>
-      <div className="es-strip">
+      <div className="es-strip" style={{ width: `min(100%, calc(54vh * ${p.media.reduce((a, m) => a + m.r, 0).toFixed(3)} + ${(p.media.length - 1) * 16}px))` }}>
         {p.media.map((m, i) => (
-          <figure className="es-card" key={m.src} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
+          <figure className="es-card" key={m.src} style={{ flex: `${m.r} 1 0`, aspectRatio: m.r, animationDelay: `${0.15 + i * 0.12}s` }}>
             {m.video ? (
               <video src={m.src} poster={m.poster} autoPlay muted loop playsInline />
             ) : (

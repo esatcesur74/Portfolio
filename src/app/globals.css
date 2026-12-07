@@ -219,8 +219,8 @@ button.ekip-row { width: 100%; text-align: left; color: inherit; background: non
 .es-title { margin: 0; font: 800 clamp(44px, 6.4vw, 104px)/.9 var(--display); font-stretch: 125%; font-variation-settings: "wdth" 125; text-transform: uppercase; letter-spacing: -.02em; }
 .es-tag { padding: 5px 10px; border-radius: 99px; background: #ffd400; color: #111; font-size: 11px; letter-spacing: .12em; margin-bottom: 8px; }
 .es-date { font-size: 11px; letter-spacing: .16em; color: #8a8a86; margin-bottom: 12px; }
-.es-strip { position: relative; display: flex; gap: 16px; height: clamp(260px, 44vh, 480px); }
-.es-card { position: relative; flex: 1; min-width: 0; margin: 0; border-radius: 8px; overflow: hidden; background: #1a1a1c; clip-path: inset(0 0 100% 0); animation: es-print .9s cubic-bezier(.6, 0, .3, 1) forwards; }
+.es-strip { position: relative; display: flex; align-items: flex-start; gap: 16px; }
+.es-card { position: relative; min-width: 0; margin: 0; border-radius: 8px; overflow: hidden; background: #1a1a1c; clip-path: inset(0 0 100% 0); animation: es-print .9s cubic-bezier(.6, 0, .3, 1) forwards; }
 .es-card img, .es-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .es-num { position: absolute; top: 12px; left: 12px; padding: 3px 8px; border-radius: 99px; background: #ffd400; color: #111; font-size: 10px; letter-spacing: .1em; }
 .es-laser { position: absolute; left: -2vw; right: -2vw; top: 0; height: 2px; background: #ff2a2a; box-shadow: 0 0 18px 4px rgba(255, 42, 42, .6); animation: es-laser 1.1s cubic-bezier(.6, 0, .3, 1) .15s forwards; opacity: 0; }
@@ -235,7 +235,7 @@ button.ekip-row { width: 100%; text-align: left; color: inherit; background: non
 .es-collab span { padding: 4px 8px; border-radius: 99px; border: 1px solid #ffd400; color: #ffd400; font-size: 10px; }
 .es-collab b { font-weight: 500; color: #eee; }
 .es-collab b i { font-style: normal; color: #666; margin-right: 8px; }
-@media (max-width: 760px) { .es-strip { height: auto; flex-direction: column; } .es-card { height: 56vw; flex: none; } .es-notes { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .es-strip { width: 100% !important; flex-direction: column; } .es-card { width: 100%; flex: none !important; } .es-notes { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .es-card { clip-path: none; animation: none; } .es-laser { display: none; } .es-notes > div { opacity: 1; transform: none; animation: none; } }
 .ekip-row span:first-child { font-size: 11px; color: #666; }
 .ekip-row span:nth-child(2) { font-size: 26px; letter-spacing: -.02em; }
